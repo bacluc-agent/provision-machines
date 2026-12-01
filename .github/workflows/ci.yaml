@@ -20,24 +20,8 @@ jobs:
 
       - uses: astral-sh/setup-uv@c18668ad3cf93ea998bef934396af7bb5c839dc7 # v10.2.0
 
-      - name: "install dependencies"
-        run: uv sync --frozen --all-extras
-
-      - name: "pytest"
-        run: uv run pytest
-
-      - name: "ruff check"
-        run: uv run ruff check .
-
-      - name: "mypy"
-        run: uv run mypy .
-
-      - name: "run prettier"
-        run: |
-          # renovate: datasource=docker depName=ghcr.io/bacluc/prettier-image/prettier-image
-          prettier_image_version="5.1.1"
-          docker run --rm -v $PWD:/workdir -w /workdir -u $UID ghcr.io/bacluc/prettier-image/prettier-image:${prettier_image_version}
-          git diff --exit-code
+      - name: "run completion-check"
+        run: ./scripts/completion-check
 
   run_pyinfra:
     name: "Run pyinfra on ubuntu"
