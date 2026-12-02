@@ -1,7 +1,7 @@
 import io
 
 from pyinfra import host
-from pyinfra.facts.files import File, Sha256File
+from pyinfra.facts.files import File, FindInFile
 from pyinfra.operations import files, server, snap
 
 from operations.github_release_binary import github_release_binary
@@ -148,10 +148,13 @@ complete -F __start_kubectl k
 
     # renovate: datasource=github-releases depName=jlandowner/helm-chartsnap
     helm_chartsnap_version = "0.6.0"
-    helm_chartsnap_path = f"/home/{user}/.local/share/helm/plugins/helm-chartsnap/bin/chartsnap"
-    helm_chartsnap_checksum = "3891bacb914c3f17f39c405682358f6c609720bd00387723723929c1053e8952"
-
-    if host.get_fact(Sha256File, helm_chartsnap_path) != helm_chartsnap_checksum:
+    # ponytail: gates on plugin.yaml version, not binary sha256; a same-version binary swap does not reinstall.
+    if not host.get_fact(
+        FindInFile,
+        f"/home/{user}/.local/share/helm/plugins/helm-chartsnap/plugin.yaml",
+        rf'^version: "?{helm_chartsnap_version}"?$',
+        extended_regex=True,
+    ):
         server.shell(
             name="Install helm-chartsnap",
             commands=[
@@ -162,10 +165,13 @@ complete -F __start_kubectl k
 
     # renovate: datasource=github-releases depName=databus23/helm-diff
     helm_diff_version = "3.15.11"
-    helm_diff_path = f"/home/{user}/.local/share/helm/plugins/helm-diff/bin/diff"
-    helm_diff_checksum = "61ea49ed3ec36b8ca0e005f68220fcd236f58475ce87731c49762e1d14111739"
-
-    if host.get_fact(Sha256File, helm_diff_path) != helm_diff_checksum:
+    # ponytail: same version-in-plugin.yaml heuristic as the chartsnap gate above.
+    if not host.get_fact(
+        FindInFile,
+        f"/home/{user}/.local/share/helm/plugins/helm-diff/plugin.yaml",
+        rf'^version: "?{helm_diff_version}"?$',
+        extended_regex=True,
+    ):
         server.shell(
             name="Install helm-diff",
             commands=[
