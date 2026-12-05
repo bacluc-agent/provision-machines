@@ -67,3 +67,13 @@ def test_update_config_parses_the_repo_jsonc_files(tmp_path: Path) -> None:
         assert config["provider"]["vshn-us-ai"]["models"] == {
             "byusage.example/model": {"name": "Model (byusage)"},
         }
+
+
+def test_get_display_name_keeps_versioned_model_names() -> None:
+    assert mod.get_display_name({"id": "subscription.glm-5.2"}) == "glm-5.2 (subscription)"
+    assert mod.get_display_name({"id": "byusage.nebius/deepseek-ai/DeepSeek-V3.2"}) == "DeepSeek-V3.2 (byusage)"
+    assert mod.get_display_name({"id": "subscription.vshn/qwen-max"}) == "qwen-max (subscription)"
+    assert mod.get_display_name({"id": "byusage/foo"}) == "foo (byusage)"
+    assert mod.get_display_name({"id": "no-price-class-model"}) == "no-price-class-model"
+    assert mod.get_display_name({"id": "subscription.x", "name": "Some Name"}) == "Some Name (subscription)"
+    assert mod.get_display_name({"id": "openrouter/deepseek-chat-v3.1"}) == "deepseek-chat-v3.1 (openrouter)"
