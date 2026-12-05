@@ -76,3 +76,4 @@ def test_get_display_name_keeps_versioned_model_names() -> None:
     assert mod.get_display_name({"id": "byusage/foo"}) == "foo (byusage)"
     assert mod.get_display_name({"id": "no-price-class-model"}) == "no-price-class-model"
     assert mod.get_display_name({"id": "subscription.x", "name": "Some Name"}) == "Some Name (subscription)"
+    assert mod.get_display_name({"id": "openrouter/deepseek-chat-v3.1"}) == "deepseek-chat-v3.1 (openrouter)"
