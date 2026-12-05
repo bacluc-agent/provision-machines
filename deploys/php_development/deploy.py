@@ -9,9 +9,10 @@ from operations.user import get_user_name
 user = get_user_name()
 php_development = host.data.php_development
 
-if php_development["enabled"]:
-    php_version = php_development["php_version"]
+# renovate: datasource=github-tags depName=php/php-src
+php_version = "8.4.10"
 
+if php_development["enabled"]:
     git.repo(
         name="Install phpenv package",
         src="https://github.com/phpenv/phpenv.git",

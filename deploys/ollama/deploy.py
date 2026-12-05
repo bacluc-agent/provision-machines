@@ -9,13 +9,16 @@ from operations.user import get_user_name
 user = get_user_name()
 ollama = host.data.ollama
 
+# renovate: datasource=github-releases depName=ollama/ollama
+ollama_version = "0.32.5"
+
 if ollama["enabled"]:
     model = ollama["model"]
     model_mmap_dest = f"/var/ollama/models/{model.replace(':', '_')}-mmap"
 
     server.shell(
         name="Install ollama",
-        commands=[f"curl -fsSL https://ollama.com/install.sh | OLLAMA_VERSION={ollama['ollama_version']} sh"],
+        commands=[f"curl -fsSL https://ollama.com/install.sh | OLLAMA_VERSION={ollama_version} sh"],
         _sudo=True,
         _if=lambda: host.get_fact(File, "/usr/local/bin/ollama") is None,
     )
@@ -23,8 +26,8 @@ if ollama["enabled"]:
     files.put(
         name="Add script to update ollama",
         src=io.StringIO(
-            f"""if [ "$(ollama --version)" != "ollama version is {ollama["ollama_version"]}" ]; then
-curl -fsSL https://ollama.com/install.sh | OLLAMA_VERSION={ollama["ollama_version"]} sh
+            f"""if [ "$(ollama --version)" != "ollama version is {ollama_version}" ]; then
+curl -fsSL https://ollama.com/install.sh | OLLAMA_VERSION={ollama_version} sh
 fi
 """
         ),
