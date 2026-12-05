@@ -231,8 +231,6 @@ fzf = {
 
 git_lfs = {
     "enabled": True,
-    # renovate: datasource=github-releases depName=git-lfs/git-lfs
-    "git_lfs_version": "3.7.1",
     "git_lfs_checksum": "6b92b05c4588b4a5373b2b4102dbb302757d8ec6671da67cf9e4f9ccb01cd349",
 }
 
@@ -272,8 +270,6 @@ nvim = {
 
 lazygit = {
     "enabled": True,
-    # renovate: datasource=github-releases depName=jesseduffield/lazygit
-    "lazygit_version": "0.65.1",
     "lazygit_checksum": "971bc18be3ddd75f67462016eeda9bc5581644f90e5e961ec11b450ef60be894",
 }
 
@@ -283,8 +279,6 @@ syft = {
 
 ollama = {
     "enabled": False,
-    # renovate: datasource=github-releases depName=ollama/ollama
-    "ollama_version": "0.32.5",
     "model": "qwen2.5:3b",
 }
 
@@ -375,8 +369,6 @@ hashicorp_vault_cli = {
 
 php_development = {
     "enabled": False,
-    # renovate: datasource=github-tags depName=php/php-src
-    "php_version": "8.4.10",
 }
 
 openwebui = {
