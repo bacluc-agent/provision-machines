@@ -1,21 +1,26 @@
 from pyinfra import host
-from pyinfra.facts.files import Directory, File
+from pyinfra.facts.files import Directory
 from pyinfra.operations import files, server
 
 from operations.filesystem import dirname_of
-from operations.homebrew import HOMEBREW_BIN, user_brew_bin
+from operations.github_release_binary import github_release_binary
 from operations.user import get_user_name
 
 user = get_user_name()
+nvim_bin = f"/home/{user}/bin/nvim"
+
+# renovate: datasource=github-releases depName=neovim/neovim
+nvim_version = "0.12.7"
+nvim_checksum = "1061c17008e6a532da647502e3281034576e8597cda9ccf9d4d7b341e7cfd619"
 
 if host.data.nvim["enabled"]:
-    nvim_bin = f"{HOMEBREW_BIN}/nvim"
     nvim_config_dir = f"/home/{user}/.config/nvim"
 
-    server.shell(
-        name="Install neovim via brew",
-        commands=[user_brew_bin(user) + " install neovim"],
-        _if=lambda: host.get_fact(File, nvim_bin) is None,
+    github_release_binary(
+        url=f"https://github.com/neovim/neovim/releases/download/v{nvim_version}/nvim-linux-x86_64.tar.gz",
+        binary_name="nvim",
+        checksum=nvim_checksum,
+        strip_components=2,
     )
 
     server.shell(

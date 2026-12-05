@@ -18,6 +18,7 @@
   "junegunn/fzf",
   "leoafarias/fvm",
   "mcr.microsoft.com/devcontainers/universal",
+  "neovim/neovim",
   "netcat-openbsd",
   "nodejs/node",
   "nvm-sh/nvm",
