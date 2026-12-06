@@ -56,16 +56,19 @@ not in `group_data`; the renovate comment stays directly above the version varia
 
 ```yaml
 # renovate: datasource=github-releases depName=vshn/k8ify
-k8ify_version = "2.6.0"
+k8ify_version = "<version>"
 # the checksum here doesn't get updated, so it is wrong.
 k8ify_checksum = "f3605d34439c0bef36930c71ad2b066acc0ba821e68c98e764fffc1a66dcc3b9"
 
 # renovate: datasource=github-releases depName=jsonnet-bundler/jsonnet-bundler
-jsonnet_bundler_version = "0.6.3"
+jsonnet_bundler_version = "<version>"
 # the checksum here doesn't get updated, so it is wrong.
 jsonnet_bundler_checksum = "424be2836ffee389d93a8cb873eb891a69fef4509026c7c1a825943292b8c841"
 
 ```
+
+The example values above are placeholders: a real version would be picked up by the catch-all
+regex manager and Renovate would open pull requests that edit only this documentation.
 
 use `./scripts/update-renovate-snapshot.sh` to check if the dependency can be extracted,
 and update the snapshot if you changed something where a dependency is used, or if you changed renovate.json.
