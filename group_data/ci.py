@@ -23,9 +23,6 @@ zsh = {
 
 basic_utils = {
     "enable_go": True,
-    "python": {
-        "venvs": ["test-env"],
-    },
 }
 
 flatpak = {"enabled": False}

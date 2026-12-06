@@ -116,9 +116,6 @@ basic_utils = {
     "gcr_ssh_agent": {
         "enable": False,
     },
-    "python": {
-        "venvs": [],
-    },
 }
 
 cleanup_scripts = {
