@@ -88,6 +88,7 @@ download(
 )
 
 local.include(f"{DEPLOYS_DIR}/development_tools/python/uv/deploy.py")
+# renovate: datasource=python-version depName=python
 commodore_python_version = 3.12
 
 shell(
