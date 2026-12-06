@@ -90,7 +90,6 @@ shell_includes = {
 
 zsh = {
     "enabled": True,
-    "enable_zsh_autosuggestions": False,
     "completions_dir": "/home/{user}/zsh/completions",
     "motd_path": "/etc/profile.d/update-motd.sh",
 }
@@ -116,9 +115,6 @@ basic_utils = {
     },
     "gcr_ssh_agent": {
         "enable": False,
-    },
-    "python": {
-        "venvs": [],
     },
 }
 
@@ -331,9 +327,6 @@ motd = {
 zed = {
     "enabled": True,
     "enable_helm_support": True,
-    "enable_memory_monitor": True,
-    "memory_monitor_limit_gb": 10,
-    "memory_monitor_cron_frequency": "*/5 * * * *",
 }
 
 vifm = {
@@ -354,8 +347,6 @@ ubuntu_desktop = {
     "enable_favorite_apps": True,
     "enable_keyboard_layouts": True,
     "enable_shortcuts": True,
-    "enable_gpaste_config": False,
-    "enable_testing_browser_desktop": False,
     "favorite_apps": [
         {"desktop_file_name": "Alacritty.desktop", "shortcut": "<Super>y"},
         {"desktop_file_name": "firefox_firefox.desktop", "shortcut": "<Super>x"},
