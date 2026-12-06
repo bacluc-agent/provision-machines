@@ -231,7 +231,6 @@ fzf = {
 
 git_lfs = {
     "enabled": True,
-    "git_lfs_checksum": "6b92b05c4588b4a5373b2b4102dbb302757d8ec6671da67cf9e4f9ccb01cd349",
 }
 
 github_cli = {
@@ -270,7 +269,6 @@ nvim = {
 
 lazygit = {
     "enabled": True,
-    "lazygit_checksum": "971bc18be3ddd75f67462016eeda9bc5581644f90e5e961ec11b450ef60be894",
 }
 
 syft = {
