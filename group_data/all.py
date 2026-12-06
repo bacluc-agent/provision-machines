@@ -61,6 +61,12 @@ basicsetup = {
         "zip",
     ],
     "enabled": True,
+    "grub_cmdline_linux_default_flags": [
+        "usbcore.autosuspend=-1",
+        "i915.enable_guc=2",
+        "i915.enable_psr=0",
+        "i915.enable_dc=0",
+    ],
     "locale": "en_US.UTF-8",
     "timezone": "Europe/Zurich",
 }
