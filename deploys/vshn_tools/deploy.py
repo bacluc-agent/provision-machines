@@ -74,7 +74,7 @@ if enabled:
         present=True,
     )
 
-# renovate: datasource=github-releases depName=jsonnet-bundler/jsonnet-bundler
+# renovate: datasource=github-releases depName=projectsyn/jsonnet-bundler
 jsonnet_bundler_version = "0.6.3"
 jsonnet_bundler_checksum = "424be2836ffee389d93a8cb873eb891a69fef4509026c7c1a825943292b8c841"
 
