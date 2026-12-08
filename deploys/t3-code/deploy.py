@@ -10,13 +10,12 @@ user = get_user_name()
 
 t3_code = host.data.t3_code
 
-# renovate: datasource=github-releases depName=pingdotgg/t3code
-t3_code_version = "0.1.9"
-t3_code_checksum = "d0ab56df3e338f242848435621297fd963a33715b0d8208dbf08399659572d81"
+# renovate: datasource=github-release-attachments depName=pingdotgg/t3code
+t3_code_release = {"version": "v0.1.9", "checksum": "d0ab56df3e338f242848435621297fd963a33715b0d8208dbf08399659572d81"}
 
 if t3_code["enabled"]:
-    version = t3_code_version
-    checksum = t3_code_checksum
+    version = t3_code_release["version"].removeprefix("v")
+    checksum = t3_code_release["checksum"]
 
     local_bin_dir = f"/home/{user}/.local/bin"
     share_dir = f"/home/{user}/.local/share/t3-code"
