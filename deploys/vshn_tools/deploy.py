@@ -35,15 +35,15 @@ github_release_binary(
     _if=enabled,
 )
 
-# renovate: datasource=github-releases depName=vshn/kharon
-kharon_version = "2.0.2"
-kharon_checksum = "a58934107c784c1395a71dc5615f1224530ef1779fc2656f5dc6ee5c77a98a62"
+# renovate: datasource=github-release-attachments depName=vshn/kharon
+kharon_release = {"version": "v2.0.2", "checksum": "a58934107c784c1395a71dc5615f1224530ef1779fc2656f5dc6ee5c77a98a62"}
+kharon_version = kharon_release["version"].removeprefix("v")
 
 if enabled:
     github_release_binary(
         url=f"https://github.com/vshn/kharon/releases/download/v{kharon_version}/kharon-linux-x86_64",
         binary_name="kharon",
-        checksum=kharon_checksum,
+        checksum=kharon_release["checksum"],
         is_tar=False,
     )
 
