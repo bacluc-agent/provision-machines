@@ -1,7 +1,7 @@
 ---
 services:
   open-webui:
-    image: "ghcr.io/open-webui/open-webui:v0.11.4"
+    image: "ghcr.io/open-webui/open-webui:v0.11.4@sha256:9591b13f13843c7721c2b8eaf7382846c81b3ffe126526d1888d1fed50c6a33f"
     ports:
       - "127.0.0.1:13307:8080"
     extra_hosts:
@@ -14,7 +14,7 @@ services:
     environment:
       - "WEBUI_AUTH=False"
   aisix:
-    image: "ghcr.io/api7/aisix:1.9.0"
+    image: "ghcr.io/api7/aisix:1.9.0@sha256:308ad09507c54d19d088fa98522262bc3b7f2d0397de1b7eceb803334fb323ec"
     restart: "unless-stopped"
     volumes:
       - "./aisix-config.yaml:/etc/aisix/config.yaml:ro"
@@ -26,7 +26,7 @@ services:
     ports:
       - "127.0.0.1:13309:3000"
   searxng:
-    image: ghcr.io/searxng/searxng:2026.2.16-8e824017d
+    image: ghcr.io/searxng/searxng:2026.2.16-8e824017d@sha256:60055af6f2f1ca14b488d9c0f47a019d1dbaf15b4f6547a7194253bf2ab94744
     ports:
       - "127.0.0.1:13308:8080"
     volumes:
