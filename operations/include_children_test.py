@@ -20,3 +20,14 @@ def test_include_children_includes_in_sorted_order(tmp_path: Path, monkeypatch: 
     include_children(str(tmp_path))
 
     assert included == [str(tmp_path / "a_deploy" / "deploy.py"), str(tmp_path / "b_deploy" / "deploy.py")]
+
+
+def test_include_children_returns_for_non_directory(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    plain_file = tmp_path / "plain_file"
+    plain_file.touch()
+    included: list[str] = []
+    monkeypatch.setattr(local, "include", lambda filename: included.append(filename))
+
+    include_children(str(plain_file))
+
+    assert included == []
