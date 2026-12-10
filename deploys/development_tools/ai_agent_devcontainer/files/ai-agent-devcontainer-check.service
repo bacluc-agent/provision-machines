@@ -1,7 +1,8 @@
 [Unit]
-Description=Check ai-agent-devcontainer build fingerprint
+Description=Check ai-agent-devcontainer build inputs
 
 [Service]
 Type=oneshot
 WorkingDirectory=%h
+TimeoutStartSec=0
 ExecStart=%h/bin/check-ai-agent-devcontainer

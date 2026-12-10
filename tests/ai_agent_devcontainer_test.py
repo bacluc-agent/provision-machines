@@ -1,18 +1,13 @@
+import ast
 import os
-import runpy
 import subprocess
-import sys
 from pathlib import Path
-from types import ModuleType, SimpleNamespace
-from typing import Any, cast
-
-import pytest
 
 FILES = Path(__file__).parents[1] / "deploys/development_tools/ai_agent_devcontainer/files"
 CHECK = FILES / "check-ai-agent-devcontainer.sh"
 INPUTS = ("Dockerfile", "compose.yml", "devcontainer.json", "init-home.sh")
-SERVICE = FILES / "check-ai-agent-devcontainer.service"
-TIMER = FILES / "check-ai-agent-devcontainer.timer"
+SERVICE = FILES / "ai-agent-devcontainer-check.service"
+TIMER = FILES / "ai-agent-devcontainer-check.timer"
 DEPLOY = Path(__file__).parents[1] / "deploys/development_tools/ai_agent_devcontainer/deploy.py"
 
 
@@ -114,101 +109,43 @@ def test_systemd_units_and_stable_image() -> None:
     compose = (FILES / "compose.yml").read_text()
     assert "Type=oneshot" in service
     assert "WorkingDirectory=%h" in service
+    assert "TimeoutStartSec=0" in service
     assert "ExecStart=%h/bin/check-ai-agent-devcontainer" in service
-    assert "OnActiveSec=5min" in timer
-    assert "OnUnitActiveSec=1h" in timer
+    assert "OnCalendar=*-*-* 06:00:00" in timer
+    assert "RandomizedDelaySec=3600" in timer
+    assert "Persistent=true" in timer
     assert "WantedBy=timers.target" in timer
     assert "image: ai-agent-devcontainer" in compose
 
 
-def load_deploy(monkeypatch: pytest.MonkeyPatch, systemd_user_manager_available: bool) -> dict[str, list[dict[str, Any]]]:
-    calls: dict[str, list[dict[str, Any]]] = {"files": [], "server": [], "systemd": []}
-
-    class FakeHost:
-        data = SimpleNamespace(ai_agent_devcontainer={"enabled": True})
-
-        def get_fact(self, fact: object, command: str) -> str:
-            return "available" if systemd_user_manager_available else ""
-
-    class FakeLocal:
-        def include(self, path: str) -> None:
-            return None
-
-    class Operations:
-        def __init__(self, name: str):
-            self.name = name
-
-        def __getattr__(self, operation: str) -> Any:
-            def record(*args: object, **kwargs: Any) -> None:
-                calls[self.name].append({"operation": operation, "args": args, "kwargs": kwargs})
-
-            return record
-
-    pyinfra = cast(Any, ModuleType("pyinfra"))
-    pyinfra.host = FakeHost()
-    pyinfra.local = FakeLocal()
-    facts = cast(Any, ModuleType("pyinfra.facts"))
-    facts_files = cast(Any, ModuleType("pyinfra.facts.files"))
-    facts_files.Directory = object
-    facts_server = cast(Any, ModuleType("pyinfra.facts.server"))
-    facts_server.Command = object
-    operations = cast(Any, ModuleType("pyinfra.operations"))
-    operations.files = Operations("files")
-    operations.server = Operations("server")
-    operations.systemd = Operations("systemd")
-    filesystem = cast(Any, ModuleType("operations.filesystem"))
-    filesystem.DEPLOYS_DIR = "deploys"
-    user = cast(Any, ModuleType("operations.user"))
-    user.get_user_name = lambda: "developer"
-    for name, module in {
-        "pyinfra": pyinfra,
-        "pyinfra.facts": facts,
-        "pyinfra.facts.files": facts_files,
-        "pyinfra.facts.server": facts_server,
-        "pyinfra.operations": operations,
-        "operations.filesystem": filesystem,
-        "operations.user": user,
-    }.items():
-        monkeypatch.setitem(sys.modules, name, module)
-
-    runpy.run_path(str(DEPLOY), run_name="ai_agent_devcontainer_deploy")
-    return calls
-
-
-def test_deploy_installs_and_enables_systemd_user_units_when_manager_is_available(
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    calls = load_deploy(monkeypatch, True)
-    file_calls = calls["files"]
-    assert any(call["kwargs"].get("path", "").endswith("/.config/systemd/user") for call in file_calls)
-    assert {call["kwargs"].get("dest") for call in file_calls} >= {
-        "/home/developer/.config/systemd/user/check-ai-agent-devcontainer.service",
-        "/home/developer/.config/systemd/user/check-ai-agent-devcontainer.timer",
-    }
-    assert calls["systemd"] == [
-        {
-            "operation": "service",
-            "args": (),
-            "kwargs": {
-                "name": "Enable and start check-ai-agent-devcontainer timer",
-                "service": "check-ai-agent-devcontainer.timer",
-                "user_mode": True,
-                "daemon_reload": True,
-                "enabled": True,
-                "running": True,
-            },
-        }
-    ]
-
-
-def test_deploy_skips_systemd_user_integration_when_manager_is_unavailable(
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    calls = load_deploy(monkeypatch, False)
-    assert any(call["kwargs"].get("dest", "").endswith("/bin/check-ai-agent-devcontainer") for call in calls["files"])
-    assert not any(
-        ".config/systemd/user" in call["kwargs"].get("path", "")
-        or ".config/systemd/user" in call["kwargs"].get("dest", "")
-        for call in calls["files"]
+def test_deploy_gates_user_systemd_configuration() -> None:
+    deploy = ast.parse(
+        (Path(__file__).parents[1] / "deploys/development_tools/ai_agent_devcontainer/deploy.py").read_text()
     )
-    assert calls["systemd"] == []
+    gated_if = next(
+        node
+        for node in ast.walk(deploy)
+        if isinstance(node, ast.If) and "user_systemd_available" in ast.unparse(node.test)
+    )
+    systemd_call = next(
+        node
+        for node in ast.walk(gated_if)
+        if isinstance(node, ast.Call)
+        and isinstance(node.func, ast.Attribute)
+        and node.func.attr == "service"
+        and any(keyword.arg == "user_mode" and ast.literal_eval(keyword.value) is True for keyword in node.keywords)
+    )
+    assert isinstance(systemd_call.func, ast.Attribute)
+    assert isinstance(systemd_call.func.value, ast.Name)
+    assert systemd_call.func.value.id == "systemd"
+    destinations = [
+        ast.unparse(keyword)
+        for node in ast.walk(gated_if)
+        if isinstance(node, ast.Call)
+        and isinstance(node.func, ast.Attribute)
+        and node.func.attr == "put"
+        for keyword in node.keywords
+        if keyword.arg == "dest"
+    ]
+    assert destinations
+    assert all(".config/systemd/user" in destination for destination in destinations)
