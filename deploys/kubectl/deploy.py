@@ -184,14 +184,22 @@ complete -F __start_kubectl k
         checksum=kubectl_neat_checksum,
     )
 
-    github_release_binary(
-        url=f"https://github.com/robscott/kube-capacity/releases/download/v{kubectl['kubectl_capacity_version']}/kube-capacity_v{kubectl['kubectl_capacity_version']}_linux_x86_64.tar.gz",
-        binary_name="kube-capacity",
-        checksum="c4e49762110584b2efbf5d4b0c69f549ef86275ac2ee5343a99e7522d3b38ae8",
-    )
+    # renovate: datasource=github-releases depName=robscott/kube-capacity
+    kubectl_capacity_version = "0.8.0"
+    kubectl_capacity_checksum = "c4e49762110584b2efbf5d4b0c69f549ef86275ac2ee5343a99e7522d3b38ae8"
 
     github_release_binary(
-        url=f"https://github.com/rajatjindal/kubectl-modify-secret/releases/download/v{kubectl['kubectl_modify_secret_version']}/kubectl-modify-secret_v{kubectl['kubectl_modify_secret_version']}_linux_amd64.tar.gz",
+        url=f"https://github.com/robscott/kube-capacity/releases/download/v{kubectl_capacity_version}/kube-capacity_v{kubectl_capacity_version}_linux_x86_64.tar.gz",
+        binary_name="kube-capacity",
+        checksum=kubectl_capacity_checksum,
+    )
+
+    # renovate: datasource=github-releases depName=rajatjindal/kubectl-modify-secret
+    kubectl_modify_secret_version = "0.0.47"
+    kubectl_modify_secret_checksum = "be5a7fd276a35da9dfb1fd558a44245c111a787dd05d42d80ca9d6ece02107e5"
+
+    github_release_binary(
+        url=f"https://github.com/rajatjindal/kubectl-modify-secret/releases/download/v{kubectl_modify_secret_version}/kubectl-modify-secret_v{kubectl_modify_secret_version}_linux_amd64.tar.gz",
         binary_name="kubectl-modify_secret",
-        checksum="be5a7fd276a35da9dfb1fd558a44245c111a787dd05d42d80ca9d6ece02107e5",
+        checksum=kubectl_modify_secret_checksum,
     )
