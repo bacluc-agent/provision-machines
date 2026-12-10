@@ -34,7 +34,8 @@ if host.data.shell_includes["enabled"]:
         else:
             loader = f"""\
     for rc in /home/{user}/{include_dir}/*; do
-      [ -f "$rc" ] && . "$rc"
+      [ -f "$rc" ] || continue
+      . "$rc"
     done
     """
 
