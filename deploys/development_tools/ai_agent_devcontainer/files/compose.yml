@@ -1,5 +1,6 @@
 services:
   devcontainer:
+    image: ai-agent-devcontainer
     privileged: true
     build: .
     working_dir: ${WORKING_DIR:-/workspaces}

@@ -76,6 +76,8 @@ SANITIZED_PATH=$(echo "$WORKING_DIR" | tr '/' '_' | sed 's/^_//' | sed 's/_$//')
 COMPOSE_PROJECT_NAME="ai_devcontainer_${SANITIZED_PATH}"
 export COMPOSE_PROJECT_NAME
 
+"$CONFIG_DIR/check-ai-agent-devcontainer.sh"
+
 export GIT_AUTHOR_NAME=$(git config user.name)
 export GIT_AUTHOR_EMAIL=$(git config user.email)
 
