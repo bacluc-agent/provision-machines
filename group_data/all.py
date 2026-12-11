@@ -1,5 +1,8 @@
 import os
 
+REQUESTY_BASE_URL = "https://router.requesty.ai/v1"
+REQUESTY_MODEL_CHAT = "novita/deepseek/deepseek-v3.2"
+
 ai_agent_devcontainer = {"enabled": True}
 
 alacritty = {
@@ -288,8 +291,8 @@ t3_code = {
 
 ask_ai = {
     "enabled": True,
-    "endpoint": "https://router.requesty.ai/v1",
-    "model": "novita/deepseek/deepseek-v3.2",
+    "endpoint": REQUESTY_BASE_URL,
+    "model": REQUESTY_MODEL_CHAT,
     # Set in local.py — written directly into ~/.config/aichat/config.yaml (mode 600)
     "api_key": "",
 }
@@ -390,13 +393,13 @@ openwebui = {
     "cortecs_api_key": "",
     "openwebui_caller_key": "",
     "opencode_base_url": "https://opencode.ai/zen/go/v1",
-    "requesty_base_url": "https://router.requesty.ai/v1",
+    "requesty_base_url": REQUESTY_BASE_URL,
     "cortecs_base_url": "https://api.cortecs.ai/v1",
     "zen_model_chat": "deepseek-v4-flash",
     "zen_model_chat_thinking": "deepseek-v4-pro",
     "zen_model_web_research": "qwen3.8-flash",
     "zen_model_fast": "mimo-v2.6-flash",
-    "requesty_model_chat": "novita/deepseek/deepseek-v3.2",
+    "requesty_model_chat": REQUESTY_MODEL_CHAT,
     "cortecs_model_chat": "glm-5.3-flash",
 }
 
