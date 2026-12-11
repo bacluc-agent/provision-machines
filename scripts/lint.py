@@ -20,6 +20,8 @@ def main() -> None:
     p = Process(target=run_mypi)
     p.start()
     p.join()
+    if p.exitcode:
+        sys.exit(p.exitcode)
 
 
 if __name__ == "__main__":

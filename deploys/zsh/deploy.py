@@ -95,7 +95,7 @@ ZSH_TMUX_AUTOCONNECT=false""",
         content="source /usr/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh",
     )
 
-    oh_my_zsh_upgrade = f"""#/bin/sh
+    oh_my_zsh_upgrade = f"""#!/bin/sh
 
 set -e
 

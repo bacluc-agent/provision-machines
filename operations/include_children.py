@@ -8,7 +8,7 @@ def include_children(directory: str) -> None:
         logger.info(f"Directory {directory} does not exist or is not a directory")
         return
 
-    for child_dir in os.listdir(directory):
+    for child_dir in sorted(os.listdir(directory)):
         if os.path.isdir(os.path.join(directory, child_dir)) and os.path.exists(
             os.path.join(directory, child_dir, "deploy.py")
         ):

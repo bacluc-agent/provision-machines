@@ -3,9 +3,10 @@ from typing import Callable, Union
 
 from pyinfra import host, logger
 from pyinfra.facts.files import Sha256File
-from pyinfra.facts.server import User
 from pyinfra.operations.files import directory, download
 from pyinfra.operations.server import shell
+
+from operations.user import get_user_name
 
 
 def github_release_binary(
@@ -31,7 +32,7 @@ def github_release_binary(
     if callable(_if) and not _if():
         return
 
-    user_name = host.get_fact(User)
+    user_name = get_user_name()
     dest_file_path = f"/home/{user_name}/bin/{binary_name}"
     try:
         directory(
