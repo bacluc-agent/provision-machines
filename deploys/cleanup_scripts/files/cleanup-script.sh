@@ -2,7 +2,7 @@
 
 set -e
 
-CLEANUP_USER="${CLEANUP_USER:-}"
+CLEANUP_USER="${CLEANUP_USER:-{{ cleanup_user }}}"
 CLEANUP_HOME="${CLEANUP_HOME:-}"
 export CLEANUP_USER CLEANUP_HOME
 
