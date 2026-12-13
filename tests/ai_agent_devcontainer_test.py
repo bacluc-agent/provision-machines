@@ -118,6 +118,14 @@ def test_systemd_units_and_stable_image() -> None:
     assert "image: ai-agent-devcontainer" in compose
 
 
+def test_start_recreates_container_when_image_changes() -> None:
+    start = (FILES / "start-ai-agent-devcontainer.sh").read_text()
+    assert "image_id_before=$(docker image inspect ai-agent-devcontainer" in start
+    assert "image_id_after=$(docker image inspect ai-agent-devcontainer" in start
+    assert "devcontainer_rebuild_args+=(--remove-existing-container)" in start
+    assert '"${devcontainer_rebuild_args[@]}"' in start
+
+
 def test_deploy_gates_user_systemd_configuration() -> None:
     deploy = ast.parse(
         (Path(__file__).parents[1] / "deploys/development_tools/ai_agent_devcontainer/deploy.py").read_text()

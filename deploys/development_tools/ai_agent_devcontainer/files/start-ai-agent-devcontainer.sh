@@ -76,7 +76,13 @@ SANITIZED_PATH=$(echo "$WORKING_DIR" | tr '/' '_' | sed 's/^_//' | sed 's/_$//')
 COMPOSE_PROJECT_NAME="ai_devcontainer_${SANITIZED_PATH}"
 export COMPOSE_PROJECT_NAME
 
+image_id_before=$(docker image inspect ai-agent-devcontainer --format '{{.Id}}' 2>/dev/null || true)
 "$CONFIG_DIR/check-ai-agent-devcontainer.sh"
+image_id_after=$(docker image inspect ai-agent-devcontainer --format '{{.Id}}' 2>/dev/null || true)
+devcontainer_rebuild_args=()
+if [[ -n "$image_id_before" && "$image_id_before" != "$image_id_after" ]]; then
+  devcontainer_rebuild_args+=(--remove-existing-container)
+fi
 
 export GIT_AUTHOR_NAME=$(git config user.name)
 export GIT_AUTHOR_EMAIL=$(git config user.email)
@@ -97,7 +103,7 @@ if [[ -f $WORKSPACE_DIR/.git ]]; then
   fi
 fi
 
-devcontainer up --workspace-folder . --config "$CONFIG_DIR/devcontainer.json" &
+devcontainer up --workspace-folder . --config "$CONFIG_DIR/devcontainer.json" "${devcontainer_rebuild_args[@]}" &
 devcontainer_pid=$!
 
 base_url="http://localhost:${OPENCODE_PORT}"
