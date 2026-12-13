@@ -8,6 +8,7 @@ CHECK = FILES / "check-ai-agent-devcontainer.sh"
 INPUTS = ("Dockerfile", "compose.yml", "devcontainer.json", "init-home.sh")
 SERVICE = FILES / "ai-agent-devcontainer-check.service"
 TIMER = FILES / "ai-agent-devcontainer-check.timer"
+START_HARNESS = Path(__file__).parent / "start-ai-agent-devcontainer_test.sh"
 DEPLOY = Path(__file__).parents[1] / "deploys/development_tools/ai_agent_devcontainer/deploy.py"
 
 
@@ -111,7 +112,7 @@ def test_systemd_units_and_stable_image() -> None:
     assert "WorkingDirectory=%h" in service
     assert "TimeoutStartSec=0" in service
     assert "ExecStart=%h/bin/check-ai-agent-devcontainer" in service
-    assert "OnCalendar=*-*-* 06:00:00" in timer
+    assert "OnCalendar=hourly" in timer
     assert "RandomizedDelaySec=3600" in timer
     assert "Persistent=true" in timer
     assert "WantedBy=timers.target" in timer
@@ -119,11 +120,8 @@ def test_systemd_units_and_stable_image() -> None:
 
 
 def test_start_recreates_container_when_image_changes() -> None:
-    start = (FILES / "start-ai-agent-devcontainer.sh").read_text()
-    assert "image_id_before=$(docker image inspect ai-agent-devcontainer" in start
-    assert "image_id_after=$(docker image inspect ai-agent-devcontainer" in start
-    assert "devcontainer_rebuild_args+=(--remove-existing-container)" in start
-    assert '"${devcontainer_rebuild_args[@]}"' in start
+    result = subprocess.run([str(START_HARNESS)], cwd=Path(__file__).parents[1], text=True, capture_output=True)
+    assert result.returncode == 0, result.stderr
 
 
 def test_deploy_gates_user_systemd_configuration() -> None:

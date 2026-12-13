@@ -76,11 +76,15 @@ SANITIZED_PATH=$(echo "$WORKING_DIR" | tr '/' '_' | sed 's/^_//' | sed 's/_$//')
 COMPOSE_PROJECT_NAME="ai_devcontainer_${SANITIZED_PATH}"
 export COMPOSE_PROJECT_NAME
 
-image_id_before=$(docker image inspect ai-agent-devcontainer --format '{{.Id}}' 2>/dev/null || true)
+existing_container_id=$(docker ps -aq --filter "label=devcontainer.local_folder=$WORKSPACE_DIR" | head -n1)
+existing_container_image_id=""
+if [[ -n "$existing_container_id" ]]; then
+  existing_container_image_id=$(docker inspect --format '{{.Image}}' "$existing_container_id" 2>/dev/null || true)
+fi
 "$CONFIG_DIR/check-ai-agent-devcontainer.sh"
-image_id_after=$(docker image inspect ai-agent-devcontainer --format '{{.Id}}' 2>/dev/null || true)
+image_id=$(docker image inspect ai-agent-devcontainer --format '{{.Id}}' 2>/dev/null || true)
 devcontainer_rebuild_args=()
-if [[ -n "$image_id_before" && "$image_id_before" != "$image_id_after" ]]; then
+if [[ -n "$existing_container_image_id" && "$existing_container_image_id" != "$image_id" ]]; then
   devcontainer_rebuild_args+=(--remove-existing-container)
 fi
 
