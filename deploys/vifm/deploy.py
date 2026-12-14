@@ -14,10 +14,18 @@ if host.data.vifm["enabled"]:
         _sudo=True,
     )
 
+    files.directory(
+        name="Create vifm config dir",
+        path=f"/home/{user}/.vifm",
+        user=user,
+        group=user,
+        mode="755",
+    )
+
     files.put(
         name="Provision vifmrc",
         src=io.StringIO("only\n"),
-        dest=f"/home/{user}/vifmrc",
+        dest=f"/home/{user}/.vifm/vifmrc",
         user=user,
         group=user,
         mode="644",
