@@ -191,3 +191,13 @@ complete -F __start_kubectl k
         binary_name="kubectl-modify_secret",
         checksum="be5a7fd276a35da9dfb1fd558a44245c111a787dd05d42d80ca9d6ece02107e5",
     )
+
+    kubectl_create_backup_commit = "74c33a655fabcad9e65ce6bb8492ec70b2944145"
+    kubectl_create_backup_checksum = "a36c52e20773c8ea6ab8c431a9cfe25a8aba3fc0784e7f90e815a3543544d395"
+
+    github_release_binary(
+        url=f"https://raw.githubusercontent.com/haasad/kubectl-create-backup/{kubectl_create_backup_commit}/kubectl-create-backup",
+        binary_name="kubectl-create-backup",
+        checksum=kubectl_create_backup_checksum,
+        is_tar=False,
+    )
