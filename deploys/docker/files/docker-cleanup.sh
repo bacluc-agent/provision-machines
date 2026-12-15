@@ -156,6 +156,8 @@ done < <(
   done
 )
 
-docker system prune -f --volumes
+if [[ "$DRY_RUN" != "true" ]]; then
+  docker system prune -f --volumes
+fi
 
 echo -e "${GREEN}Docker image cleanup complete!${NC}"
