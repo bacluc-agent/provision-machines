@@ -24,6 +24,7 @@ def test_ssh_keygen_passphrase_not_in_command_and_uses_stdin() -> None:
     commands_text = ast.unparse(commands.value)
     assert "-N" not in commands_text
     assert "password" not in commands_text
+    assert "setsid -w ssh-keygen" in commands_text
     stdin_keyword = next((keyword for keyword in call.keywords if keyword.arg == "_stdin"), None)
     assert stdin_keyword is not None
     assert isinstance(stdin_keyword.value, ast.JoinedStr)
@@ -41,7 +42,7 @@ def test_ssh_keygen_passphrase_not_in_command_and_uses_stdin() -> None:
 def test_ssh_keygen_accepts_passphrase_from_stdin(tmp_path: Path) -> None:
     key = tmp_path / "k"
     generated = subprocess.run(
-        ["ssh-keygen", "-f", str(key), "-C", "probe"],
+        ["setsid", "-w", "ssh-keygen", "-f", str(key), "-C", "probe"],
         input="probe-pw\nprobe-pw\n",
         text=True,
         capture_output=True,

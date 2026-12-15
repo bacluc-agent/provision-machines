@@ -224,7 +224,7 @@ if gcr_ssh_agent["enable"]:
 
         server.shell(
             name="Create ssh-key",
-            commands=[f'ssh-keygen -f {ssh_key_path} -C "{basic_utils["ssh_key"]["comment"]}"'],
+            commands=[f'setsid -w ssh-keygen -f {ssh_key_path} -C "{basic_utils["ssh_key"]["comment"]}"'],
             _stdin=f"{password}\n{password}\n",
         )
 
