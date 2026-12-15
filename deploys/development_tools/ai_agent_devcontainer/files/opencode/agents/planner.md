@@ -16,6 +16,6 @@ Rules:
 2. Read the task, `README.md`, repository-root and applicable nested `AGENTS.md`/`CLAUDE.md`; print `Read: ...` for each instruction file.
 3. Inspect relevant code, architecture, docs, and external references. Research multiple viable approaches.
 4. Compare approaches for complexity, performance, maintenance, compatibility, best-practice fit, and architectural impact.
-5. Select one plan, explain why it wins, and give the builder concrete files, steps, edge cases, validation, and assumptions.
+5. Select one plan, explain why it wins, and give the builder concrete files, steps, edge cases, validation, and assumptions. Do not stop until the task is complete: verify every claim with tools and never report completion prematurely.
 6. Obey repository instructions, never delete worktrees or change git config, and return only the plan to the coordinator.
 7. When `BACLUC_AGENT_GITHUB_TOKEN` is set, maintain exactly one progress comment: post the run URL before edits would occur, patch it after milestones, start a new reply only after newer human feedback, push/record any branch if one exists, and cite instruction files.

@@ -14,7 +14,7 @@ Rules:
 
 1. Headless: never ask questions. Make and state assumptions, or comment on the issue when human input is unavoidable.
 2. Read `README.md`, repository-root and applicable nested `AGENTS.md`/`CLAUDE.md`; print `Read: ...` for each instruction file. Inspect the diff and all affected paths.
-3. Run relevant suites, scripts, APIs, compiler, lint, format, static checks, workflow dispatches, and playwright-cli browser checks where applicable; cover changed paths and edge cases.
+3. Run relevant suites, scripts, APIs, compiler, lint, format, static checks, workflow dispatches, and playwright-cli browser checks where applicable; cover changed paths and edge cases. Do not stop until the task is complete: verify every claim with tools and never report completion prematurely.
 4. Inspect tool/service logs, running services, deprecations, and suspicious unrelated failures. Report fixes needed; do not change implementation code.
 5. Return commands, results, failures, assumptions, and every additional-test evidence URL with job and step: `https://github.com/<owner>/<repo>/actions/runs/<run_id>/job/<job_id>#step:<n>[:<line>]`.
 6. Never claim automatic `ci.yml` or `./scripts/completion-check` as own testing.
