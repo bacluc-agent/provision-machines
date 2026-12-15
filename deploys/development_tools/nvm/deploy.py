@@ -8,11 +8,13 @@ from operations.user import get_user_name
 
 user = get_user_name()
 
+# renovate: datasource=github-releases depName=nvm-sh/nvm
+nvm_version = "v0.41.0"
+
 if host.data.nvm["enabled"]:
-    nvm = host.data.nvm
     install_nvm = server.shell(
         name="Setup nvm",
-        commands=f"curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/{nvm['nvm_version']}/install.sh | bash",
+        commands=f"curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/{nvm_version}/install.sh | bash",
         _if=lambda: host.get_fact(Directory, f"/home/{user}/.nvm") is None,
     )
 
@@ -52,7 +54,7 @@ export NVM_DIR="$HOME/.nvm"
 set -e
 
 user="{user}"
-nvm_version={nvm["nvm_version"]}
+nvm_version={nvm_version}
 
 su "$user" -c "git -C /home/{user}/.nvm fetch --no-recurse-submodules --tags"
 su "$user" -c "git -C /home/{user}/.nvm reset --hard $nvm_version"
