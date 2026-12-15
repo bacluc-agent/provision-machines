@@ -124,7 +124,7 @@ def get_display_name(model):
     # Add price class hint in parentheses for clarity
     prefix = get_price_class(model_id)
     if prefix:
-        short_name = name if name != model_id else model_id.split("/")[-1].split(".")[-1]
+        short_name = name if name != model_id else model_id.removeprefix(prefix + ".").split("/")[-1]
         return f"{short_name} ({prefix})"
 
     return name if name != model_id else model_id
