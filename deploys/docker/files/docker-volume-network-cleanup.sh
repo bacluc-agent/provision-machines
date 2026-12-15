@@ -39,47 +39,90 @@ would_delete_count=0
 kept_count=0
 skipped_count=0
 
-echo -e "${GREEN}Starting Docker Volume Cleanup...${NC}"
-echo "Volumes must be tracked (have metadata) AND idle > ${AGE_THRESHOLD_DAYS} days to be deleted."
-echo ""
+skip_resource() {
+  local metadata_file="$1"
+  local message="$2"
+  echo -e "${YELLOW}[SKIP]${NC} $message"
+  skipped_count=$((skipped_count + 1))
+  if [ "$DRY_RUN" != "true" ]; then
+    rm -f "$metadata_file"
+  fi
+}
 
-if [ -d "$VOLUME_USAGE_DIR" ]; then
-  for metadata_file in "${VOLUME_USAGE_DIR}"/*.json; do
+cleanup_resources() {
+  local kind="$1"
+  local usage_dir="$2"
+  local delete_detail=""
+  case "$kind" in
+    volume)
+      echo -e "${GREEN}Starting Docker Volume Cleanup...${NC}"
+      echo "Volumes must be tracked (have metadata) AND idle > ${AGE_THRESHOLD_DAYS} days to be deleted."
+      delete_detail="no container references"
+      ;;
+    network)
+      echo -e "${GREEN}Starting Docker Network Cleanup...${NC}"
+      echo "Networks must be tracked (have metadata), idle > ${AGE_THRESHOLD_DAYS} days, and not in use."
+      delete_detail="no container connections"
+      ;;
+  esac
+  echo ""
+
+  if [ ! -d "$usage_dir" ]; then
+    echo "No ${kind} metadata directory found at ${usage_dir}"
+    return
+  fi
+
+  local metadata_file name last_used labels containers exists age_seconds age_days
+  for metadata_file in "${usage_dir}"/*.json; do
     [ -f "$metadata_file" ] || continue
 
-    vol_name=$(jq -r '.name // empty' "$metadata_file" 2>/dev/null || true)
+    name=$(jq -r '.name // empty' "$metadata_file" 2>/dev/null || true)
     last_used=$(jq -r '.last_used // 0' "$metadata_file" 2>/dev/null || true)
 
-    [ -z "$vol_name" ] && continue
-    echo "$vol_name" | grep -qE '^[0-9a-f]{64}$' && { echo -e "${YELLOW}[SKIP]${NC} $vol_name (anonymous volume)"; skipped_count=$((skipped_count + 1)); if [ "$DRY_RUN" != "true" ]; then rm -f "$metadata_file"; fi; continue; }
-    labels=$(docker volume inspect "$vol_name" --format '{{index .Labels "com.docker.compose.project"}}' 2>/dev/null || true)
-    if [ -n "$labels" ]; then
-      echo -e "${YELLOW}[SKIP]${NC} $vol_name (docker-compose volume: $labels)"
-      skipped_count=$((skipped_count + 1))
-      if [ "$DRY_RUN" != "true" ]; then
-        rm -f "$metadata_file"
+    [ -z "$name" ] && continue
+
+    if [ "$kind" = "volume" ]; then
+      echo "$name" | grep -qE '^[0-9a-f]{64}$' && { skip_resource "$metadata_file" "$name (anonymous volume)"; continue; }
+      labels=$(docker volume inspect "$name" --format '{{index .Labels "com.docker.compose.project"}}' 2>/dev/null || true)
+      if [ -n "$labels" ]; then
+        skip_resource "$metadata_file" "$name (docker-compose volume: $labels)"
+        continue
       fi
-      continue
-    fi
-    vol_labels=$(docker volume inspect "$vol_name" --format '{{json .Labels}}' 2>/dev/null || true)
-    vol_options=$(docker volume inspect "$vol_name" --format '{{json .Options}}' 2>/dev/null || true)
-    if echo "$vol_labels $vol_options" | grep -qiE '(k8s\.io|kubernetes\.io|csi)'; then
-      echo -e "${YELLOW}[SKIP]${NC} $vol_name (externally-provisioned volume)"
-      skipped_count=$((skipped_count + 1))
-      if [ "$DRY_RUN" != "true" ]; then
-        rm -f "$metadata_file"
+      local vol_labels vol_options
+      vol_labels=$(docker volume inspect "$name" --format '{{json .Labels}}' 2>/dev/null || true)
+      vol_options=$(docker volume inspect "$name" --format '{{json .Options}}' 2>/dev/null || true)
+      if echo "$vol_labels $vol_options" | grep -qiE '(k8s\.io|kubernetes\.io|csi)'; then
+        skip_resource "$metadata_file" "$name (externally-provisioned volume)"
+        continue
       fi
-      continue
+    else
+      local is_builtin=false
+      local builtin
+      for builtin in $BUILTIN_NETWORKS; do
+        if [ "$name" = "$builtin" ]; then
+          is_builtin=true
+          break
+        fi
+      done
+      if [ "$is_builtin" = true ]; then
+        skip_resource "$metadata_file" "$name (built-in network)"
+        continue
+      fi
+      labels=$(docker network inspect "$name" --format '{{index .Labels "com.docker.compose.project"}}' 2>/dev/null || true)
+      if [ -n "$labels" ]; then
+        skip_resource "$metadata_file" "$name (docker-compose network: $labels)"
+        continue
+      fi
     fi
 
     if [ "$last_used" = "0" ]; then
-      echo -e "${YELLOW}[KEEP]${NC} $vol_name — no timestamp in metadata"
+      echo -e "${YELLOW}[KEEP]${NC} $name — no timestamp in metadata"
       kept_count=$((kept_count + 1))
       continue
     fi
     case "$last_used" in
       ''|*[!0-9]*)
-        echo -e "${YELLOW}[KEEP]${NC} $vol_name — non-numeric timestamp in metadata"
+        echo -e "${YELLOW}[KEEP]${NC} $name — non-numeric timestamp in metadata"
         kept_count=$((kept_count + 1))
         continue
         ;;
@@ -87,34 +130,30 @@ if [ -d "$VOLUME_USAGE_DIR" ]; then
     age_seconds=$((CURRENT_TIME - last_used))
     age_days=$((age_seconds / 86400))
     if [ "$age_days" -lt "$AGE_THRESHOLD_DAYS" ]; then
-      echo -e "${YELLOW}[KEEP]${NC} $vol_name — only ${age_days} days old (< ${AGE_THRESHOLD_DAYS})"
+      echo -e "${YELLOW}[KEEP]${NC} $name — only ${age_days} days old (< ${AGE_THRESHOLD_DAYS})"
       kept_count=$((kept_count + 1))
       continue
     fi
 
-    containers=$(docker ps -a --filter "volume=${vol_name}" --format "{{.Names}}" 2>/dev/null || true)
+    containers=$(docker ps -a --filter "${kind}=${name}" --format "{{.Names}}" 2>/dev/null || true)
     if [ -n "$containers" ]; then
-      echo -e "${YELLOW}[KEEP]${NC} $vol_name — referenced by containers: $containers"
+      echo -e "${YELLOW}[KEEP]${NC} $name — referenced by containers: $containers"
       kept_count=$((kept_count + 1))
       continue
     fi
 
-    exists=$(docker volume ls -q --filter "name=^${vol_name}$" 2>/dev/null || true)
+    exists=$(docker "$kind" ls -q --filter "name=^${name}$" 2>/dev/null || true)
     if [ -z "$exists" ]; then
-      echo -e "${YELLOW}[SKIP]${NC} $vol_name (no longer exists)"
-      skipped_count=$((skipped_count + 1))
-      if [ "$DRY_RUN" != "true" ]; then
-        rm -f "$metadata_file"
-      fi
+      skip_resource "$metadata_file" "$name (no longer exists)"
       continue
     fi
 
     would_delete_count=$((would_delete_count + 1))
     if [ "$DRY_RUN" = "true" ]; then
-      echo -e "${RED}[DELETE]${NC} $vol_name — idle ${age_days} days, no container references (dry run)"
+      echo -e "${RED}[DELETE]${NC} $name — idle ${age_days} days, ${delete_detail} (dry run)"
     else
-      echo -e "${RED}[DELETE]${NC} $vol_name — idle ${age_days} days, no container references"
-      if docker volume rm "$vol_name" > /dev/null 2>&1; then
+      echo -e "${RED}[DELETE]${NC} $name — idle ${age_days} days, ${delete_detail}"
+      if docker "$kind" rm "$name" > /dev/null 2>&1; then
         echo -e "  ${GREEN}✓ Deleted${NC}"
         rm -f "$metadata_file"
         deleted_count=$((deleted_count + 1))
@@ -123,107 +162,15 @@ if [ -d "$VOLUME_USAGE_DIR" ]; then
       fi
     fi
   done
-else
-  echo "No volume metadata directory found at ${VOLUME_USAGE_DIR}"
-fi
+}
+
+cleanup_resources volume "$VOLUME_USAGE_DIR"
 
 echo ""
 
 BUILTIN_NETWORKS="bridge host none"
 
-echo -e "${GREEN}Starting Docker Network Cleanup...${NC}"
-echo "Networks must be tracked (have metadata), idle > ${AGE_THRESHOLD_DAYS} days, and not in use."
-echo ""
-
-if [ -d "$NETWORK_USAGE_DIR" ]; then
-  for metadata_file in "${NETWORK_USAGE_DIR}"/*.json; do
-    [ -f "$metadata_file" ] || continue
-
-    net_name=$(jq -r '.name // empty' "$metadata_file" 2>/dev/null || true)
-    last_used=$(jq -r '.last_used // 0' "$metadata_file" 2>/dev/null || true)
-
-    [ -z "$net_name" ] && continue
-
-    is_builtin=false
-    for builtin in $BUILTIN_NETWORKS; do
-      if [ "$net_name" = "$builtin" ]; then
-        is_builtin=true
-        break
-      fi
-    done
-    if [ "$is_builtin" = true ]; then
-      echo -e "${YELLOW}[SKIP]${NC} $net_name (built-in network)"
-      skipped_count=$((skipped_count + 1))
-      if [ "$DRY_RUN" != "true" ]; then
-        rm -f "$metadata_file"
-      fi
-      continue
-    fi
-
-    labels=$(docker network inspect "$net_name" --format '{{index .Labels "com.docker.compose.project"}}' 2>/dev/null || true)
-    if [ -n "$labels" ]; then
-      echo -e "${YELLOW}[SKIP]${NC} $net_name (docker-compose network: $labels)"
-      skipped_count=$((skipped_count + 1))
-      if [ "$DRY_RUN" != "true" ]; then
-        rm -f "$metadata_file"
-      fi
-      continue
-    fi
-
-    if [ "$last_used" = "0" ]; then
-      echo -e "${YELLOW}[KEEP]${NC} $net_name — no timestamp in metadata"
-      kept_count=$((kept_count + 1))
-      continue
-    fi
-    case "$last_used" in
-      ''|*[!0-9]*)
-        echo -e "${YELLOW}[KEEP]${NC} $net_name — non-numeric timestamp in metadata"
-        kept_count=$((kept_count + 1))
-        continue
-        ;;
-    esac
-    age_seconds=$((CURRENT_TIME - last_used))
-    age_days=$((age_seconds / 86400))
-    if [ "$age_days" -lt "$AGE_THRESHOLD_DAYS" ]; then
-      echo -e "${YELLOW}[KEEP]${NC} $net_name — only ${age_days} days old (< ${AGE_THRESHOLD_DAYS})"
-      kept_count=$((kept_count + 1))
-      continue
-    fi
-
-    containers=$(docker ps -a --filter "network=${net_name}" --format "{{.Names}}" 2>/dev/null || true)
-    if [ -n "$containers" ]; then
-      echo -e "${YELLOW}[KEEP]${NC} $net_name — referenced by containers: $containers"
-      kept_count=$((kept_count + 1))
-      continue
-    fi
-
-    exists=$(docker network ls -q --filter "name=^${net_name}$" 2>/dev/null || true)
-    if [ -z "$exists" ]; then
-      echo -e "${YELLOW}[SKIP]${NC} $net_name (no longer exists)"
-      skipped_count=$((skipped_count + 1))
-      if [ "$DRY_RUN" != "true" ]; then
-        rm -f "$metadata_file"
-      fi
-      continue
-    fi
-
-    would_delete_count=$((would_delete_count + 1))
-    if [ "$DRY_RUN" = "true" ]; then
-      echo -e "${RED}[DELETE]${NC} $net_name — idle ${age_days} days, no container connections (dry run)"
-    else
-      echo -e "${RED}[DELETE]${NC} $net_name — idle ${age_days} days, no container connections"
-      if docker network rm "$net_name" > /dev/null 2>&1; then
-        echo -e "  ${GREEN}✓ Deleted${NC}"
-        rm -f "$metadata_file"
-        deleted_count=$((deleted_count + 1))
-      else
-        echo -e "  ${YELLOW}⚠ Failed to delete (may be in use)${NC}"
-      fi
-    fi
-  done
-else
-  echo "No network metadata directory found at ${NETWORK_USAGE_DIR}"
-fi
+cleanup_resources network "$NETWORK_USAGE_DIR"
 
 echo ""
 echo -e "${GREEN}Docker volume/network cleanup complete!${NC}"
