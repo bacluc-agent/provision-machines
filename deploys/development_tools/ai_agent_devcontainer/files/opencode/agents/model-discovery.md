@@ -21,11 +21,8 @@ The available models are already verified and provided in the prompt inside `<av
 
 Use free models only for simple tasks: single-file typo or docs fix, Q&A with no code change, or mechanical config of at most 2 files with no reasoning, no research, no architecture, and no multi-file change. Anything needing research, architecture, planning, deep reasoning, or multi-file edits is complex. For complex or reasoning-heavy tasks, including research, architecture, planning, deep reasoning, and multi-file refactors, choose the largest and most capable premium model present in `<available-models>`. Prefer, in order when present:
 
-- `openai/gpt-6-luna`
 - `openai/gpt-5.6-luna`
 - `openai/gpt-5.5`
-- `opencode-go-openai/gpt-6-luna`
-- `opencode-go-openai-2/gpt-6-luna`
 - `opencode-go-openai/gpt-5.6-luna`
 - `opencode-go-openai-2/gpt-5.6-luna`
 - `opencode-go-openai/glm-5.3-flash`
@@ -51,6 +48,8 @@ The following models are very weak. Never select them for complex or reasoning-h
 - nemotron-*
 - ling-3.0-flash-fin-free
 - muse-spark-*
+
+`gpt-6-luna` also abandons long tasks: select it only for one mechanical subtask, nested one subagent call away so another agent can inspect and rerun its work.
 
 big-pickle is also a free model, and it performs well.
 
