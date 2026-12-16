@@ -120,50 +120,25 @@ if host.data.docker["enabled"]:
         present=True,
     )
 
-    files.directory(
-        name="Create docker metadata directory",
-        path=f"/home/{user}/.local/share/docker-image-usage",
-        user=user,
-        group=user,
-        mode="755",
-    )
-
-    files.directory(
-        name="Create docker volume metadata directory",
-        path=f"/home/{user}/.local/share/docker-volume-usage",
-        user=user,
-        group=user,
-        mode="755",
-    )
-
-    files.directory(
-        name="Create docker network metadata directory",
-        path=f"/home/{user}/.local/share/docker-network-usage",
-        user=user,
-        group=user,
-        mode="755",
-    )
-
-    files.directory(
-        name="Create local bin directory",
-        path=f"/home/{user}/.local/bin",
-        user=user,
-        group=user,
-        mode="755",
-    )
+    for name, path in [
+        ("Create docker metadata directory", f"/home/{user}/.local/share/docker-image-usage"),
+        ("Create docker volume metadata directory", f"/home/{user}/.local/share/docker-volume-usage"),
+        ("Create docker network metadata directory", f"/home/{user}/.local/share/docker-network-usage"),
+        ("Create local bin directory", f"/home/{user}/.local/bin"),
+        ("Create systemd user config directory", f"/home/{user}/.config/systemd/user"),
+    ]:
+        files.directory(
+            name=name,
+            path=path,
+            user=user,
+            group=user,
+            mode="755",
+        )
 
     track_script = files.put(
         name="Copy docker events tracking script",
         src=f"{dirname_of(__file__)}/files/docker-events-track.sh",
         dest=f"/home/{user}/.local/bin/docker-events-track.sh",
-        user=user,
-        group=user,
-        mode="755",
-    )
-
-    files.directory(
-        name="Create systemd user config directory",
-        path=f"/home/{user}/.config/systemd/user",
         user=user,
         group=user,
         mode="755",
