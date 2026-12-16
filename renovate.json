@@ -49,7 +49,8 @@
       "customType": "regex",
       "managerFilePatterns": ["/.*/"],
       "matchStrings": [
-        "# renovate: datasource=(?<datasource>[^\\s]+) depName=(?<depName>[^\\s]+)\\n\\s*[\"\\w][^:=\\n]*[:=]\\s*['\"]*(?<currentValue>v?[0-9][\\w.-]*)"
+        "# renovate: datasource=(?<datasource>[^\\s]+) depName=(?<depName>[^\\s]+)\\n\\s*[\"\\w][^:=\\n]*[:=]\\s*['\"]*(?<currentValue>v?[0-9][\\w.-]*)",
+        "# renovate: datasource=(?<datasource>[^\\s]+) depName=(?<depName>[^\\s]+)\\n\\s*\\w+\\s*=\\s*\\{[^\\n]*\"version\":\\s*\"(?<currentValue>[^\"]+)\"[^\\n]*\"checksum\":\\s*\"(?<currentDigest>[0-9a-f]{64})\""
       ],
       "datasourceTemplate": "{{{datasource}}}"
     }
