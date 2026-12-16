@@ -98,6 +98,10 @@ jetbrains = {
     "enabled": True,
 }
 
+jetbrains_cleanup = {
+    "enabled": True,
+}
+
 okular = {
     "enabled": False,
 }
