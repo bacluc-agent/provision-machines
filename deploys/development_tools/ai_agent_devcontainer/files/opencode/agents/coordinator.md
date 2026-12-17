@@ -74,3 +74,4 @@ Only continue after you are working on the correct branch.
 - When a step fails, fix the prompt and retry; if it fails repeatedly, escalate to the user with a clear explanation.
 - Make sure the subagents commit their changes. That way the changes are visible.
 - As a last step let the build agent cleanup the created commits.
+- **NEVER allow adding tests that read `.github/workflows/*.yml` or `action.yml` and assert contained substrings, line order, or step position; require behavioral tests of called scripts/actions or dispatched workflow run evidence for workflow-only changes (`actionlint` covers syntax). If an existing YAML-text test is touched, it must be deleted or replaced by a behavioral test.**

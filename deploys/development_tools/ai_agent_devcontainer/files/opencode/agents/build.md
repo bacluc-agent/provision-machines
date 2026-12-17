@@ -67,6 +67,7 @@ If the coordinator already instructed you to create the branch and you have done
 - Do not change the git config
 - ALWAYS work on a feature branch off upstream `main`, never on `main`
 - If you need to fetch branches or commits, get the url of the remote with `git remote get-url`, convert it to http, and then fetch from the url directly
+- Never add a test that reads `.github/workflows/*.yml` or `action.yml` and asserts contained substrings, line order, or step position; test behavior of the called script/action instead. For workflow-only changes, verify with `gh workflow run <name> --ref <branch>` and link the run URL (`actionlint` covers syntax). If a change touches an existing YAML-text test, delete or replace it with a behavioral test.
 - **DO NOT CALL OTHER AGENTS - return results to coordinator**
 
 ## Tools

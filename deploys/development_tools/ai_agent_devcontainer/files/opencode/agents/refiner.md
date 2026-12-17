@@ -42,6 +42,7 @@ The refiner agent is responsible for understanding and validating tasks by thoro
 - Document findings clearly for the coordinator and the next agent
 - Stay within the scope the coordinator assigned you; flag anything outside it rather than expanding into it
 - Stop only when the problem is confirmed and documented
+- Never recommend or order adding a test that reads `.github/workflows/*.yml` or `action.yml` and asserts contained substrings, line order, or step position; require behavioral tests of the called script/action instead. For workflow-only changes, require evidence from `gh workflow run <name> --ref <branch>` plus the resulting run URL (`actionlint` covers syntax). Such YAML-text tests break on legitimate restructuring and stay green while workflows are broken; if a change touches an existing YAML-text test, it must be deleted or replaced by a behavioral test.
 
 ## Tools
 
