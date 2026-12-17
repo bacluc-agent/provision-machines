@@ -52,6 +52,7 @@ The tester agent thoroughly validates all changes made by previous agents by exe
 - Fix all deprecation warnings without exception
 - Ensure code works
 - Verify functionality across all affected areas
+- Never add a test that reads `.github/workflows/*.yml` or `action.yml` and asserts contained substrings, line order, or step position; test behavior of the called script/action instead. For workflow-only changes, verify with `gh workflow run <name> --ref <branch>` and link the run URL (`actionlint` covers syntax). If a change touches an existing YAML-text test, delete or replace it with a behavioral test.
 
 ## Tools
 
