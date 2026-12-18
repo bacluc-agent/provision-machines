@@ -6,6 +6,7 @@ from pyinfra import host
 from pyinfra.facts.files import File, FileContents
 from pyinfra.operations import files, server
 
+from deploys.firefox_gmail.registry import read_registry_tabs
 from operations.filesystem import dirname_of
 from operations.user import get_user_name
 
@@ -82,15 +83,8 @@ if firefox_gmail["enabled"]:
         "shortcutRelativePath": desktop_name,
     }
     existing_registry = host.get_fact(FileContents, path=registry_path)
-    registry_tabs: list[dict[str, object]] = []
-    if existing_registry:
-        try:
-            registry_tabs = json.loads("\n".join(existing_registry))["taskbarTabs"]
-        except (KeyError, TypeError, ValueError):
-            registry_tabs = []
-    if not isinstance(registry_tabs, list):
-        registry_tabs = []
-    updated_tabs = [managed_entry if tab.get("id") == tab_id else tab for tab in registry_tabs if isinstance(tab, dict)]
+    registry_tabs = read_registry_tabs(existing_registry)
+    updated_tabs = [managed_entry if tab.get("id") == tab_id else tab for tab in registry_tabs]
     if not any(tab.get("id") == tab_id for tab in updated_tabs):
         updated_tabs.append(managed_entry)
     files.put(
