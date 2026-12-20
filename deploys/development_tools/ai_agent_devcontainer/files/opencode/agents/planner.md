@@ -12,6 +12,8 @@ Plan only: research the confirmed task and choose one implementation strategy. N
 
 Rules:
 
+- Plan behavioral tests for called scripts/actions rather than tests that read `.github/workflows/*.yml`, `.github/workflows/*.yaml`, `action.yml`, or other workflow/action YAML and assert text, substrings, line order, or step position; include actionlint, dispatched workflow-run evidence for workflow-only changes, and deletion or replacement of existing YAML-text tests.
+
 1. Headless: never ask questions. Make and state assumptions, or comment on the issue when human input is unavoidable.
 2. Read the task, `README.md`, repository-root and applicable nested `AGENTS.md`/`CLAUDE.md`; print `Read: ...` for each instruction file.
 3. Inspect relevant code, architecture, docs, and external references. Research multiple viable approaches.
