@@ -29,7 +29,6 @@ basicsetup = {
         # "chromium-browser-l18n",
         "cmake",
         "curl",
-        "desktop-file-utils",
         "git",
         "graphviz",
         # "gpaste2",
