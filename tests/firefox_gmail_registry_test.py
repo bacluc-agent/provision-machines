@@ -81,3 +81,51 @@ def test_deploy_does_not_write_unrecognized_registry(monkeypatch: pytest.MonkeyP
         spec.loader.exec_module(importlib.util.module_from_spec(spec))
 
     assert not any(path.endswith("/taskbartabs/taskbartabs.json") for path in registry_writes)
+
+
+def test_disabled_deploy_schedules_no_operations(monkeypatch: pytest.MonkeyPatch) -> None:
+    operations_scheduled: list[str] = []
+    monkeypatch.syspath_prepend(str(Path(__file__).parents[1]))
+
+    class Files:
+        def directory(self, **kwargs: object) -> None:
+            operations_scheduled.append("directory")
+
+        def file(self, **kwargs: object) -> SimpleNamespace:
+            operations_scheduled.append("file")
+            return SimpleNamespace(changed=False)
+
+        def put(self, **kwargs: object) -> SimpleNamespace:
+            operations_scheduled.append("put")
+            return SimpleNamespace(changed=False)
+
+    class Server:
+        def shell(self, **kwargs: object) -> None:
+            operations_scheduled.append("shell")
+
+    host = SimpleNamespace(data=SimpleNamespace(firefox_gmail={"enabled": False}))
+    pyinfra = ModuleType("pyinfra")
+    vars(pyinfra)["host"] = host
+    facts = ModuleType("pyinfra.facts")
+    facts_files = ModuleType("pyinfra.facts.files")
+    vars(facts_files)["File"] = object
+    vars(facts_files)["FileContents"] = object
+    operations = ModuleType("pyinfra.operations")
+    vars(operations)["files"] = Files()
+    vars(operations)["server"] = Server()
+    user_operations = ModuleType("operations.user")
+    vars(user_operations)["get_user_name"] = lambda: "runner"
+    monkeypatch.setitem(sys.modules, "pyinfra", pyinfra)
+    monkeypatch.setitem(sys.modules, "pyinfra.facts", facts)
+    monkeypatch.setitem(sys.modules, "pyinfra.facts.files", facts_files)
+    monkeypatch.setitem(sys.modules, "pyinfra.operations", operations)
+    monkeypatch.setitem(sys.modules, "operations.user", user_operations)
+
+    spec = importlib.util.spec_from_file_location(
+        "firefox_gmail_disabled_deploy", Path(__file__).parents[1] / "deploys/firefox_gmail/deploy.py"
+    )
+    assert spec is not None
+    assert spec.loader is not None
+    spec.loader.exec_module(importlib.util.module_from_spec(spec))
+
+    assert operations_scheduled == []
