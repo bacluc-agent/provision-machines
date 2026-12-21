@@ -221,6 +221,10 @@ flatpak = {
 
 flatpaks: list[str] = []
 
+cilium_cli = {
+    "enabled": True,
+}
+
 fluxcd = {
     "enabled": False,
 }

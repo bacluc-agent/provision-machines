@@ -134,6 +134,13 @@ su "$user" -c "/home/{user}/.oh-my-zsh/tools/upgrade.sh"
 complete -F _docker dc""",
     )
 
+    files.block(
+        name="Add prettier file completion to zsh",
+        path=f"/home/{user}/.zshrc",
+        marker="# {mark} ANSIBLE MANAGED BLOCK: add prettier file completion",
+        content="compdef _files prettier",
+    )
+
     files.put(
         name="Add zsh prompt theme",
         src=io.StringIO(

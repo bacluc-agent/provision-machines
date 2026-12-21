@@ -5,6 +5,7 @@
   "astral-sh/setup-uv",
   "astral-sh/uv",
   "autojump",
+  "cilium/cilium-cli",
   "cli/cli",
   "curl",
   "databus23/helm-diff",

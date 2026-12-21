@@ -25,11 +25,15 @@ if host.data.bash["enabled"]:
             "line": "alias bigdirs='du --human-readable --max-depth=1 2> /dev/null | sort --human-numeric-sort -r | head -n20'",
             "regexp": "^alias bigdirs=",
         },
-        {
-            "line": f"alias prettier='docker run --rm -v $PWD:/workdir -w /workdir -u $UID ghcr.io/bacluc/prettier-image/prettier-image:{bash_prettier_image_version}'",
-            "regexp": "^alias prettier=",
-        },
     ]
+
+    files.line(
+        name="Remove prettier alias",
+        path=f"/home/{user}/.bash_aliases",
+        line="^alias prettier=",
+        replace="",
+        present=False,
+    )
 
     for alias in bash_aliases:
         files.line(
@@ -39,6 +43,14 @@ if host.data.bash["enabled"]:
             replace=alias["line"],
             present=True,
         )
+
+    files.line(
+        name="Add prettier function",
+        path=f"/home/{user}/.bash_aliases",
+        line="^prettier\\(\\)",
+        replace=f'prettier() {{ docker run --rm -v "$PWD:/workdir" -w /workdir -u "$UID" ghcr.io/bacluc/prettier-image/prettier-image:{bash_prettier_image_version} "$@"; }}',
+        present=True,
+    )
 
     bash_exports = [
         {"line": "export HISTSIZE=9999", "regexp": "^export HISTSIZE="},
