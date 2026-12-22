@@ -342,6 +342,11 @@ jetbrains = {
     "enabled": False,
 }
 
+junie = {
+    "enabled": True,
+    "model": "chat",
+}
+
 okular = {
     "enabled": True,
 }

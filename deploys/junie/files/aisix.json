@@ -1,0 +1,6 @@
+{
+  "apiType": "OpenAICompletion",
+  "baseUrl": "http://127.0.0.1:13309/v1/chat/completions",
+  "displayName": "Aisix",
+  "providerName": "aisix"
+}

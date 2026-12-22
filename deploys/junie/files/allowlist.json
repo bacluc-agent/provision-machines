@@ -1,0 +1,21 @@
+{
+  "allowReadonlyCommands": true,
+  "defaultBehavior": "allow",
+  "rules": {
+    "fileEditing": {
+      "rules": []
+    },
+    "readOutsideProject": {
+      "rules": []
+    },
+    "readSecretFile": {
+      "rules": []
+    },
+    "executables": {
+      "rules": []
+    },
+    "mcpTools": {
+      "rules": []
+    }
+  }
+}
