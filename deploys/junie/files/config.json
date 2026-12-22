@@ -1,4 +1,4 @@
 {
-  "brave": false,
-  "model": "custom:aisix"
+  "model": "custom:aisix",
+  "brave": true
 }
