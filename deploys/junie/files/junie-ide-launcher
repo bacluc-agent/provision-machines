@@ -1,0 +1,51 @@
+#!/bin/bash
+set -euo pipefail
+
+SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
+export JUNIE_BIN="$SCRIPT_DIR/junie.real"
+export RBASH="/run/user/$(id -u)/junie-sbx/bin/rbash"
+RBASH_SRC="$HOME/.local/share/junie-sbx/rbash"
+SBX_STAGE="/run/user/$(id -u)/junie-sbx"
+BIN="$SBX_STAGE/bin"
+mkdir -p "$BIN"
+if [[ ! -e "$RBASH" ]] || ! cmp -s "$RBASH_SRC" "$RBASH"; then
+  cp -- "$RBASH_SRC" "$BIN/rbash"
+  chmod 755 "$BIN/rbash"
+fi
+for b in cat tail head; do
+  if [[ ! -e "$BIN/$b" ]]; then
+    cp -- "/usr/bin/$b" "$BIN/$b"
+    chmod 755 "$BIN/$b"
+  fi
+done
+
+exec /usr/bin/bwrap \
+  --ro-bind / / \
+  --tmpfs /usr/bin \
+  --tmpfs /usr/sbin \
+  --tmpfs /usr/local \
+  --tmpfs /usr/libexec \
+  --tmpfs /opt \
+  --tmpfs /snap \
+  --tmpfs /boot \
+  --tmpfs /var \
+  --tmpfs /tmp \
+  --tmpfs /home \
+  --dir "$HOME" \
+  --dir "$HOME/projects" \
+  --ro-bind "$HOME/.local/share/junie" "$HOME/.local/share/junie" \
+  --bind "$HOME/.junie" "$HOME/.junie" \
+  --ro-bind "$HOME/.cache/JetBrains" "$HOME/.cache/JetBrains" \
+  --bind "$HOME/projects" "$HOME/projects" \
+  --ro-bind /run/user/$(id -u) /run/user/$(id -u) \
+  --bind "$BIN/rbash" "/usr/bin/bash" \
+  --symlink rbash /usr/bin/sh \
+  --bind "$BIN/cat" "/usr/bin/cat" \
+  --bind "$BIN/tail" "/usr/bin/tail" \
+  --bind "$BIN/head" "/usr/bin/head" \
+  --dev /dev \
+  --proc /proc \
+  --ro-bind /sys /sys \
+  --setenv PATH /usr/bin \
+  --setenv HOME "$HOME" \
+  "$JUNIE_BIN" "$@"
