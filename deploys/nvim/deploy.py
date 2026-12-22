@@ -1,21 +1,20 @@
 from pyinfra import host
-from pyinfra.facts.files import Directory, File
-from pyinfra.operations import files, server
+from pyinfra.facts.files import Directory
+from pyinfra.operations import apt, files, server
 
 from operations.filesystem import dirname_of
-from operations.homebrew import HOMEBREW_BIN, user_brew_bin
 from operations.user import get_user_name
 
 user = get_user_name()
 
 if host.data.nvim["enabled"]:
-    nvim_bin = f"{HOMEBREW_BIN}/nvim"
+    nvim_bin = "/usr/bin/nvim"
     nvim_config_dir = f"/home/{user}/.config/nvim"
 
-    server.shell(
-        name="Install neovim via brew",
-        commands=[user_brew_bin(user) + " install neovim"],
-        _if=lambda: host.get_fact(File, nvim_bin) is None,
+    apt.packages(
+        name="Install neovim",
+        packages=["neovim"],
+        _sudo=True,
     )
 
     server.shell(
