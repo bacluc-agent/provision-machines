@@ -240,6 +240,10 @@ github_cli = {
     "enabled": True,
 }
 
+hubble = {
+    "enabled": True,
+}
+
 gnome = {
     "enable_customize_gnome": False,
 }
