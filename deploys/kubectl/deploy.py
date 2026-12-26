@@ -49,9 +49,9 @@ if kubectl["enabled"]:
 }
 
 KUBECONFIG="$HOME/.kube/config.d/empty"
-for file in $(find $HOME/.kube/config.d -type f); do
+while IFS= read -r -d '' file; do
   KUBECONFIG="$KUBECONFIG:$file"
-done
+done < <(find "$HOME/.kube/config.d" -type f -print0)
 
 shell_tmp_dir=$(mktemp -d)
 mkdir ${shell_tmp_dir}/.kube
