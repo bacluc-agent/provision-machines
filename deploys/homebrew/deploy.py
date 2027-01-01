@@ -53,7 +53,7 @@ if host.data.homebrew["enabled"]:
     install_brew = server.shell(
         name="Copy homebrew installation from container to host",
         commands=[
-            f"""container_id=$(docker create homebrew/brew:{homebrew_version})
+            f"""container_id=$(docker create ghcr.io/homebrew/brew:{homebrew_version})
 set +e
 docker cp $container_id:{HOMEBREW_LINUXBREW} {HOMEBREW_HOME}/
 exit_code=$?
@@ -79,7 +79,7 @@ exit $exit_code"""
         src=io.StringIO(
             f"""#!/bin/sh
 HOMEBREW_VERSION={homebrew_version}
-docker run --rm -v {HOMEBREW_HOME}:{HOMEBREW_HOME} --user {user_id} -e HOMEBREW_NO_SANDBOX_LINUX=1 homebrew/brew:$HOMEBREW_VERSION brew "$@"
+docker run --rm -v {HOMEBREW_HOME}:{HOMEBREW_HOME} --user {user_id} -e HOMEBREW_NO_SANDBOX_LINUX=1 ghcr.io/homebrew/brew:$HOMEBREW_VERSION brew "$@"
 """
         ),
         dest=user_brew_bin(user),
