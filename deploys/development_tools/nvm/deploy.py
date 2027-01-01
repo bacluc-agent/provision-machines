@@ -69,12 +69,13 @@ su "$user" -c "git -C /home/{user}/.nvm reset --hard $nvm_version"
 
 cleanup_node_modules() {{
     root=$1
-    for nm_dir in $(find $root \\
+    find "$root" \\
       -type d -name node_modules \\
       -atime "+21" \\
-      | grep -E -v '.*/node_modules/.*/node_modules(/|$)'); do
-      du -h -d0 $nm_dir
-      rm -rf $nm_dir
+      | grep -E -v '.*/node_modules/.*/node_modules(/|$)' \\
+      | while IFS= read -r nm_dir; do
+      du -h -d0 "$nm_dir"
+      rm -rf "$nm_dir"
     done
 }}
 
@@ -90,13 +91,14 @@ cleanup_node_modules /home/{user}/projects
 
     node_versions_cleanup = f"""#!/bin/sh
 
-root=/home/{user}/.nvm/versions/node/
-for nm_dir in $(find $root \\
+root="/home/{user}/.nvm/versions/node/"
+find "$root" \\
   -mindepth 1 -maxdepth 1 \\
   -type d \\
-  -atime "+200"); do
-  du -h -d0 $nm_dir
-  rm -rf $nm_dir
+  -atime "+200" \\
+  | while IFS= read -r nm_dir; do
+  du -h -d0 "$nm_dir"
+  rm -rf "$nm_dir"
 done
 """
     files.put(
