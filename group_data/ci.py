@@ -98,6 +98,10 @@ jetbrains = {
     "enabled": True,
 }
 
+junie = {
+    "enabled": False,
+}
+
 okular = {
     "enabled": False,
 }

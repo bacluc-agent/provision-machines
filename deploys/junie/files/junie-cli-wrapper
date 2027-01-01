@@ -1,0 +1,56 @@
+#!/bin/bash
+set -euo pipefail
+
+CUR="$(readlink -f "$HOME/.local/share/junie/current")"
+export JUNIE_BIN="$CUR/junie-app/bin/junie"
+export RBASH="$HOME/.local/share/junie-sbx/rbash"
+PWD_REAL="$(readlink -f "$PWD")"
+EXTRA_CWD=()
+if [[ "$PWD_REAL" != "$HOME" && "$PWD_REAL" != "$HOME"/projects && "$PWD_REAL" != "$HOME"/projects/* ]]; then
+  EXTRA_CWD=(--bind "$PWD_REAL" "$PWD_REAL")
+fi
+SBX_STAGE="/run/user/$(id -u)/junie-sbx"
+BIN="$SBX_STAGE/bin"
+mkdir -p "$BIN"
+if [[ ! -e "$BIN/rbash" ]] || ! cmp -s "$RBASH" "$BIN/rbash"; then
+  cp -- "$RBASH" "$BIN/rbash"
+  chmod 755 "$BIN/rbash"
+fi
+for b in cat tail head; do
+  if [[ ! -e "$BIN/$b" ]]; then
+    cp -- "/usr/bin/$b" "$BIN/$b"
+    chmod 755 "$BIN/$b"
+  fi
+done
+
+exec /usr/bin/bwrap \
+  --ro-bind / / \
+  --tmpfs /usr/bin \
+  --tmpfs /usr/sbin \
+  --tmpfs /usr/local \
+  --tmpfs /usr/libexec \
+  --tmpfs /opt \
+  --tmpfs /snap \
+  --tmpfs /boot \
+  --tmpfs /var \
+  --tmpfs /tmp \
+  --tmpfs /home \
+  --dir "$HOME" \
+  --dir "$HOME/projects" \
+  --ro-bind "$HOME/.local/share/junie" "$HOME/.local/share/junie" \
+  --bind "$HOME/.junie" "$HOME/.junie" \
+  --ro-bind "$HOME/.cache/JetBrains" "$HOME/.cache/JetBrains" \
+  --bind "$HOME/projects" "$HOME/projects" \
+  "${EXTRA_CWD[@]}" \
+  --ro-bind /run/user/$(id -u) /run/user/$(id -u) \
+  --bind "$BIN/rbash" "/usr/bin/bash" \
+  --symlink rbash /usr/bin/sh \
+  --bind "$BIN/cat" "/usr/bin/cat" \
+  --bind "$BIN/tail" "/usr/bin/tail" \
+  --bind "$BIN/head" "/usr/bin/head" \
+  --dev /dev \
+  --proc /proc \
+  --ro-bind /sys /sys \
+  --setenv PATH /usr/bin \
+  --setenv HOME "$HOME" \
+  "$JUNIE_BIN" "$@"

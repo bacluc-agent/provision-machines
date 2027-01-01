@@ -18,6 +18,7 @@ You are running in a development container, you only brick the container if your
 You must test the scripts, the systemctl service files and the deploy you write.
 Do not stop until all use cases are tested.
 Do not add workflow steps for every change. For deploy changes, run the deploy as the agent, verify the result, and share the logs.
+Tests must assert behavior. Do not write tests that only assert that a value or configuration exists in a file.
 
 uv and pyinfra are already installed.
 If you need another tool, set it up with pyinfra and install it with pyinfra.
