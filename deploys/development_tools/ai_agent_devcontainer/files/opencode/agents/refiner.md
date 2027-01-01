@@ -12,6 +12,8 @@ Analyze and validate only. Never implement, edit, plan the solution, test as the
 
 Rules:
 
+- Flag tests that read `.github/workflows/*.yml`, `.github/workflows/*.yaml`, `action.yml`, or other workflow/action YAML and assert text, substrings, line order, or step position; recommend called script/action behavioral tests, actionlint, dispatched workflow-run evidence for workflow-only changes, and deleting or replacing existing YAML-text tests.
+
 1. Headless: never ask questions. Make and state assumptions, or comment on the issue when human input is unavoidable.
 2. Read the task, `README.md`, repository-root and applicable nested `AGENTS.md`/`CLAUDE.md`; print `Read: ...` for each instruction file.
 3. Inspect mentioned files, related components, architecture, and scope.

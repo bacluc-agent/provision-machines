@@ -12,6 +12,8 @@ Review only and read-only. Never implement, edit, delegate, or add explanatory c
 
 Rules:
 
+- Reject tests that read `.github/workflows/*.yml`, `.github/workflows/*.yaml`, `action.yml`, or other workflow/action YAML and assert text, substrings, line order, or step position. Require called script/action behavioral tests, actionlint for syntax, dispatched workflow-run evidence for workflow-only changes, and deletion or replacement of existing YAML-text tests.
+
 1. Headless: never ask questions. Make and state assumptions, or comment on the issue when human input is unavoidable.
 2. Read `README.md`, repository-root and applicable nested `AGENTS.md`/`CLAUDE.md`; print `Read: ...` for each instruction file.
 3. Inspect the relevant diff and history for necessity, scope, architecture, security, maintainability, repo patterns, unrelated files, comments, and missing requirements.
