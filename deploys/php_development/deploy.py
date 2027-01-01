@@ -11,6 +11,8 @@ php_development = host.data.php_development
 
 if php_development["enabled"]:
     php_version = php_development["php_version"]
+    phpenv_version = "adc99a7"
+    phpbuild_version = "e602902"
 
     git.repo(
         name="Install phpenv package",
@@ -18,6 +20,14 @@ if php_development["enabled"]:
         dest=f"/home/{user}/.phpenv",
         user=user,
         group=user,
+    )
+
+    server.shell(
+        name="Pin phpenv version",
+        commands=[
+            f'su "{user}" -c "git -C /home/{user}/.phpenv fetch --tags"',
+            f'su "{user}" -c "git -C /home/{user}/.phpenv reset --hard {phpenv_version}"',
+        ],
     )
 
     phpenv_path_block = """\
@@ -51,7 +61,7 @@ eval "$(phpenv init -)"
 set -e
 
 user="{user}"
-phpenv_version=adc99a7
+phpenv_version={phpenv_version}
 
 su "$user" -c "git -C /home/{user}/.phpenv fetch --tags"
 su "$user" -c "git -C /home/{user}/.phpenv reset --hard $phpenv_version"
@@ -100,6 +110,14 @@ su "$user" -c "git -C /home/{user}/.phpenv reset --hard $phpenv_version"
         group=user,
     )
 
+    server.shell(
+        name="Pin phpbuild version",
+        commands=[
+            f'su "{user}" -c "git -C /home/{user}/.phpenv/plugins/php-build fetch --tags"',
+            f'su "{user}" -c "git -C /home/{user}/.phpenv/plugins/php-build reset --hard {phpbuild_version}"',
+        ],
+    )
+
     files.put(
         name="Add script to update phpbuild",
         src=io.StringIO(
@@ -107,7 +125,7 @@ su "$user" -c "git -C /home/{user}/.phpenv reset --hard $phpenv_version"
 set -e
 
 user="{user}"
-phpbuild_version=e602902
+phpbuild_version={phpbuild_version}
 
 su "$user" -c "git -C /home/{user}/.phpenv/plugins/php-build fetch --tags"
 su "$user" -c "git -C /home/{user}/.phpenv/plugins/php-build reset --hard $phpbuild_version"
