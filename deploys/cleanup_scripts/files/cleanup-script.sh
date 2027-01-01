@@ -20,9 +20,19 @@ fi
 
 log "Starting update script"
 cleanup_scripts_dir=${SCRIPT_DIR}/cleanup_scripts.d
-for script in $(ls ${cleanup_scripts_dir}); do
-  log "Running ${cleanup_scripts_dir}/${script}"
-  if [ -x "${cleanup_scripts_dir}/${script}" ]; then
-    log "$(${cleanup_scripts_dir}/${script} 2>&1)"
+if [ ! -d "$cleanup_scripts_dir" ]; then
+  exit 1
+fi
+for script in "$cleanup_scripts_dir"/*; do
+  if [ ! -f "$script" ] || [ ! -x "$script" ]; then
+    continue
+  fi
+  log "Running ${script}"
+  if output=$("$script" 2>&1); then
+    log "$output"
+  else
+    status=$?
+    log "$output"
+    exit "$status"
   fi
 done
