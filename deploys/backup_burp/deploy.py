@@ -114,7 +114,7 @@ encryption_password = {backup_pw}
         src=io.StringIO(burp_conf),
         dest="/etc/burp/burp.conf",
         _sudo=True,
-        mode="640",
+        mode="600",
     )
 
     files.put(
