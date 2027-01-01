@@ -16,6 +16,14 @@ _CONFIG_DIR = os.path.join(
     "files",
     "opencode",
 )
+_DEVCONTAINER_CONFIG = os.path.join(
+    os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+    "deploys",
+    "development_tools",
+    "ai_agent_devcontainer",
+    "files",
+    "devcontainer.json",
+)
 _spec = importlib.util.spec_from_file_location("update_us_ai_models", _SCRIPT)
 assert _spec is not None
 assert _spec.loader is not None
@@ -67,3 +75,10 @@ def test_update_config_parses_the_repo_jsonc_files(tmp_path: Path) -> None:
         assert config["provider"]["vshn-us-ai"]["models"] == {
             "byusage.example/model": {"name": "Model (byusage)"},
         }
+
+
+def test_ai_agent_devcontainer_updates_remote_user_uid() -> None:
+    with open(_DEVCONTAINER_CONFIG) as f:
+        config = json.load(f)
+    assert config["remoteUser"] == "codespace"
+    assert config["updateRemoteUserUID"] is True
