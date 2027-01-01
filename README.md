@@ -27,6 +27,10 @@ uv run scripts/run_pyinfra_local.py
 uv run scripts/lint.py
 ```
 
+## JetBrains cleanup
+
+The `jetbrains_cleanup` deploy keeps the highest version of every JetBrains product and removes the strictly older versioned directories, independently per directory: `~/JetBrains` and `~/.local/share/JetBrains`. Unversioned entries, plain files and symlinks are left untouched, and nothing outside those two directories is removed. It runs on every deploy; opt out with `jetbrains_cleanup = {"enabled": False}` in `group_data/local.py`.
+
 ## Machine-specific secrets
 
 `group_data/local.py` is gitignored and deep-merged over `group_data/all.py` last.
