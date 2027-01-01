@@ -64,7 +64,7 @@ k8ify_version = "2.8.0"
 # the checksum here doesn't get updated, so it is wrong.
 k8ify_checksum = "2c5a855343dc42660c994316e4886b0da1899b7f99984d07b13031a02a525280"
 
-# renovate: datasource=github-releases depName=jsonnet-bundler/jsonnet-bundler
+# renovate: datasource=github-releases depName=projectsyn/jsonnet-bundler
 jsonnet_bundler_version = "0.6.3"
 # the checksum here doesn't get updated, so it is wrong.
 jsonnet_bundler_checksum = "424be2836ffee389d93a8cb873eb891a69fef4509026c7c1a825943292b8c841"
